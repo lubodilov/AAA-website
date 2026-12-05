@@ -48,14 +48,17 @@ export function Method() {
         phaseRef.current = ph;
         setPhase(ph);
       }
+      // One step's text hands over to the next: the old one leaves before the
+      // new one arrives, so the two never sit on top of each other.
       panels.current.forEach((el, i) => {
         if (!el) return;
         const [a, b] = SPANS[i];
-        const d = P < a ? P - a : P > b ? P - b : 0;
-        const dist = i === 0 ? Math.max(0, d) : i === N - 1 ? Math.max(0, -d) : Math.abs(d);
-        const o = 1 - clamp((dist - 0.0) / 0.14);
+        const fin = i === 0 ? 1 : clamp((P - a) / 0.1);
+        const fout = i === N - 1 ? 1 : clamp((b - P) / 0.1);
+        const o = Math.min(fin, fout);
+        const y = fin < 1 ? (1 - fin) * 16 : -(1 - fout) * 16;
         el.style.opacity = o.toFixed(3);
-        el.style.transform = `translate3d(0, ${(d * -34).toFixed(2)}px, 0)`;
+        el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
         el.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
         el.style.visibility = o < 0.004 ? 'hidden' : 'visible';
       });
